@@ -1,14 +1,16 @@
+
 import React, { useRef, useEffect, useState } from 'react';
-import { Mic, MicOff, Settings, PhoneOff, MessageSquare, MoreVertical, Send, Volume2 } from 'lucide-react';
+import { Mic, MicOff, Settings, PhoneOff, MessageSquare, MoreVertical, Send, Volume2, Copy, Check } from 'lucide-react';
 import { useStore } from '../store';
-import { AudioSettingsModal } from './Shared';
+import { AudioSettingsModal, Button } from './Shared';
 import clsx from 'clsx';
 import { Message } from '../types';
 
 export const ActiveRoomScreen = () => {
-  const { messages, isMicActive, toggleMic, setView, addMessage, user } = useStore();
+  const { messages, isMicActive, toggleMic, setView, addMessage, user, roomCode } = useStore();
   const [showAudioSettings, setShowAudioSettings] = useState(false);
   const [inputText, setInputText] = useState('');
+  const [copied, setCopied] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -18,6 +20,14 @@ export const ActiveRoomScreen = () => {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  const handleCopyCode = () => {
+    if (roomCode) {
+      navigator.clipboard.writeText(roomCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
 
   const handleSend = () => {
       if (!inputText.trim()) return;
@@ -37,11 +47,9 @@ export const ActiveRoomScreen = () => {
       addMessage(newMsg);
       setInputText('');
 
-      // Simulate translation delay
       setTimeout(() => {
-         // In a real app, this would update the message with actual translation from Gemini
          useStore.setState(state => ({
-             messages: state.messages.map(m => m.id === newMsg.id ? {...m, textTranslated: "Mock Translated Text: " + m.textOriginal} : m)
+             messages: state.messages.map(m => m.id === newMsg.id ? {...m, textTranslated: "Çeviri: " + m.textOriginal} : m)
          }));
       }, 1500);
   };
@@ -50,20 +58,32 @@ export const ActiveRoomScreen = () => {
     <div className="flex flex-col h-screen bg-gray-50 dark:bg-gray-900 relative">
       <AudioSettingsModal isOpen={showAudioSettings} onClose={() => setShowAudioSettings(false)} />
 
-      {/* Header */}
       <header className="h-16 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between px-4 z-20 shadow-sm">
         <div className="flex items-center gap-3">
            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
            <div>
-               <h1 className="font-bold text-gray-900 dark:text-white">Room #K7M2P9</h1>
-               <p className="text-xs text-green-600 dark:text-green-400 font-medium">Connected • 04:23</p>
+               <div className="flex items-center gap-2">
+                   <h1 className="font-bold text-gray-900 dark:text-white uppercase tracking-wider">Oda #{roomCode || 'BRIDGE'}</h1>
+                   <button 
+                    onClick={handleCopyCode}
+                    className={clsx(
+                        "p-1 rounded-md transition-all duration-200",
+                        copied ? "text-green-500 bg-green-50 dark:bg-green-900/20" : "text-gray-400 hover:text-primary-600 hover:bg-gray-100 dark:hover:bg-gray-800"
+                    )}
+                    title="Kodu Kopyala"
+                   >
+                       {copied ? <Check size={14} /> : <Copy size={14} />}
+                   </button>
+                   {copied && <span className="text-[10px] font-bold text-green-500 animate-in fade-in slide-in-from-left-1">Kopyalandı!</span>}
+               </div>
+               <p className="text-xs text-green-600 dark:text-green-400 font-medium">Bağlı • Canlı Çeviri Aktif</p>
            </div>
         </div>
         <div className="flex items-center gap-2">
             <button 
                 onClick={() => setView('TRANSCRIPT')}
                 className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300"
-                title="Transcript"
+                title="Geçmiş"
             >
                 <MessageSquare size={20} />
             </button>
@@ -82,11 +102,10 @@ export const ActiveRoomScreen = () => {
         </div>
       </header>
 
-      {/* Chat Area */}
       <main className="flex-1 overflow-y-auto p-4 space-y-4 pb-24">
          <div className="text-center my-4">
              <span className="bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs px-3 py-1 rounded-full">
-                 Today
+                 Bugün
              </span>
          </div>
          
@@ -96,11 +115,10 @@ export const ActiveRoomScreen = () => {
          <div ref={messagesEndRef} />
       </main>
 
-      {/* Input Area */}
       <div className="absolute bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 p-4 z-20">
           <div className="max-w-4xl mx-auto flex items-end gap-3">
              <button 
-                onClick={() => setShowAudioSettings(true)} // Actually just generic settings for now
+                onClick={() => setShowAudioSettings(true)}
                 className="p-3 text-gray-500 hover:text-primary-500 transition-colors"
              >
                  <Volume2 size={24} />
@@ -112,7 +130,7 @@ export const ActiveRoomScreen = () => {
                     value={inputText}
                     onChange={(e) => setInputText(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                    placeholder="Type a message..."
+                    placeholder="Mesaj yazın..."
                     className="flex-1 bg-transparent border-none focus:ring-0 px-2 text-gray-900 dark:text-white placeholder-gray-500"
                  />
                  <button 
@@ -151,11 +169,9 @@ const ChatBubble: React.FC<{ msg: Message }> = ({ msg }) => {
                     ? "bg-primary-600 text-white rounded-br-none" 
                     : "bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-bl-none border border-gray-100 dark:border-gray-700"
             )}>
-                {/* Original Text */}
                 <span className={clsx("text-xs mb-1 block", msg.isMe ? "text-primary-200" : "text-gray-500 dark:text-gray-400")}>
                     {msg.textOriginal}
                 </span>
-                {/* Translated Text (Bold/Large) */}
                 <span className="text-base md:text-lg font-bold leading-tight">
                     {msg.textTranslated}
                 </span>

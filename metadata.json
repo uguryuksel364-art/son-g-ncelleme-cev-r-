@@ -1,5 +1,5 @@
 {
-  "name": "son güncelleme VoiceBridge",
+  "name": "Voice GUNCEL",
   "description": "Real-time AI voice translation and communication tool with transcript history and device management.",
   "requestFramePermissions": [
     "microphone"

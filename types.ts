@@ -1,3 +1,4 @@
+
 export type Language = 'TR' | 'EN' | 'ES' | 'FR' | 'DE';
 
 export interface User {
@@ -32,11 +33,19 @@ export interface RoomStats {
   favoritePair: string;
 }
 
+export interface Voice {
+  id: string;
+  name: string;
+  gender: 'male' | 'female';
+  accent: string;
+}
+
 export interface AudioSettings {
   speakerVolume: number;
   micSensitivity: number;
   echoCancellation: boolean;
   noiseReduction: boolean;
+  selectedVoiceId: string;
 }
 
 export type ViewState = 'HOME' | 'ROOM' | 'BLUETOOTH' | 'TRANSCRIPT' | 'SETTINGS' | 'PROFILE';
@@ -52,6 +61,7 @@ export interface AppState {
   user: User;
   stats: RoomStats;
   audioSettings: AudioSettings;
+  availableVoices: Voice[];
   
   // Actions
   setView: (view: ViewState) => void;
@@ -61,4 +71,6 @@ export interface AppState {
   connectDevice: (id: string) => void;
   setRoomCode: (code: string | null) => void;
   updateAudioSettings: (settings: Partial<AudioSettings>) => void;
+  setLanguagePair: (from: Language, to: Language) => void;
+  updateUser: (userData: Partial<User>) => void;
 }

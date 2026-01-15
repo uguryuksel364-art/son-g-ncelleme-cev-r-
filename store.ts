@@ -1,5 +1,6 @@
+
 import { create } from 'zustand';
-import { AppState, Message } from './types';
+import { AppState, Message, Voice, Language } from './types';
 
 // Mock Data
 const MOCK_MESSAGES: Message[] = [
@@ -38,6 +39,13 @@ const MOCK_MESSAGES: Message[] = [
   },
 ];
 
+const AVAILABLE_VOICES: Voice[] = [
+  { id: 'v1', name: 'Sarah', gender: 'female', accent: 'Amerikan' },
+  { id: 'v2', name: 'Emma', gender: 'female', accent: 'İngiliz' },
+  { id: 'v3', name: 'James', gender: 'male', accent: 'Amerikan' },
+  { id: 'v4', name: 'Oliver', gender: 'male', accent: 'Avustralya' },
+];
+
 export const useStore = create<AppState>((set) => ({
   currentView: 'HOME',
   theme: 'light',
@@ -45,6 +53,7 @@ export const useStore = create<AppState>((set) => ({
   activeLanguagePair: { from: 'TR', to: 'EN' },
   roomCode: null,
   messages: MOCK_MESSAGES,
+  availableVoices: AVAILABLE_VOICES,
   user: {
     id: 'u1',
     name: 'Ahmet Yılmaz',
@@ -52,7 +61,7 @@ export const useStore = create<AppState>((set) => ({
     avatar: 'https://picsum.photos/seed/me/200/200',
   },
   stats: {
-    totalTalkTime: '42h 15m',
+    totalTalkTime: '42s 15d',
     roomsCreated: 18,
     favoritePair: 'TR ↔ EN',
   },
@@ -66,6 +75,7 @@ export const useStore = create<AppState>((set) => ({
     micSensitivity: 80,
     echoCancellation: true,
     noiseReduction: true,
+    selectedVoiceId: 'v1',
   },
 
   setView: (view) => set({ currentView: view }),
@@ -81,5 +91,9 @@ export const useStore = create<AppState>((set) => ({
   setRoomCode: (code) => set({ roomCode: code }),
   updateAudioSettings: (settings) => set((state) => ({
     audioSettings: { ...state.audioSettings, ...settings }
+  })),
+  setLanguagePair: (from: Language, to: Language) => set({ activeLanguagePair: { from, to } }),
+  updateUser: (userData) => set((state) => ({
+    user: { ...state.user, ...userData }
   })),
 }));

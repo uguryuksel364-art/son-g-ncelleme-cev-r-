@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Bluetooth, Battery, CheckCircle, Wifi, ArrowLeft } from 'lucide-react';
@@ -8,7 +9,6 @@ export const BluetoothScreen = () => {
   const { devices, connectDevice, setView } = useStore();
   const [isScanning, setIsScanning] = useState(true);
 
-  // Stop scanning after 5 seconds
   useEffect(() => {
     const timer = setTimeout(() => setIsScanning(false), 5000);
     return () => clearTimeout(timer);
@@ -16,18 +16,15 @@ export const BluetoothScreen = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4 flex flex-col relative overflow-hidden">
-      {/* Header */}
       <div className="relative z-10 flex items-center justify-between mb-8">
-         <button onClick={() => setView('SETTINGS')} className="p-2 -ml-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800">
+         <button onClick={() => setView('HOME')} className="p-2 -ml-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800">
              <ArrowLeft />
          </button>
-         <h1 className="text-xl font-bold">Bluetooth Devices</h1>
+         <h1 className="text-xl font-bold">Bluetooth Cihazları</h1>
          <div className="w-8" /> 
       </div>
 
-      {/* Radar Animation Area */}
       <div className="relative h-64 flex items-center justify-center mb-8 shrink-0">
-        {/* Background Circles */}
         <div className="absolute inset-0 flex items-center justify-center">
             {isScanning && (
                 <>
@@ -50,11 +47,10 @@ export const BluetoothScreen = () => {
       </div>
 
       <div className="text-center mb-6">
-          <h2 className="text-lg font-semibold">{isScanning ? 'Scanning for devices...' : 'Scan Complete'}</h2>
-          <p className="text-sm text-gray-500">{isScanning ? 'Looking for nearby Bluetooth devices' : `${devices.length} devices found`}</p>
+          <h2 className="text-lg font-semibold">{isScanning ? 'Cihazlar taranıyor...' : 'Tarama Tamamlandı'}</h2>
+          <p className="text-sm text-gray-500">{isScanning ? 'Yakındaki Bluetooth cihazları aranıyor' : `${devices.length} cihaz bulundu`}</p>
       </div>
 
-      {/* Device List */}
       <div className="flex-1 overflow-y-auto space-y-3 z-10">
         {devices.map((device) => (
           <Card key={device.id} className="!p-4 flex items-center justify-between cursor-pointer hover:border-primary-500 transition-colors">
@@ -65,10 +61,10 @@ export const BluetoothScreen = () => {
               <div>
                 <h3 className="font-semibold text-gray-900 dark:text-white">{device.name}</h3>
                 <div className="flex items-center gap-2 text-xs text-gray-500">
-                   <span className="capitalize">{device.status}</span>
+                   <span className="capitalize">{device.status === 'connected' ? 'Bağlı' : device.status === 'connecting' ? 'Bağlanıyor...' : 'Müsait'}</span>
                    {device.battery && (
                        <span className="flex items-center gap-1 border-l pl-2 border-gray-300 dark:border-gray-600">
-                           <Battery size={12} /> {device.battery}%
+                           <Battery size={12} /> %{device.battery}
                        </span>
                    )}
                 </div>
@@ -81,7 +77,7 @@ export const BluetoothScreen = () => {
                     className="!py-2 !px-3 text-sm"
                     onClick={() => connectDevice(device.id)}
                 >
-                    {device.status === 'connecting' ? 'Connecting...' : 'Connect'}
+                    {device.status === 'connecting' ? 'Bağlanıyor...' : 'Bağlan'}
                 </Button>
             )}
           </Card>
@@ -90,7 +86,7 @@ export const BluetoothScreen = () => {
       
       {!isScanning && (
           <div className="mt-4 z-10">
-              <Button fullWidth onClick={() => setIsScanning(true)}>Scan Again</Button>
+              <Button fullWidth onClick={() => setIsScanning(true)}>Yeniden Tara</Button>
           </div>
       )}
     </div>
